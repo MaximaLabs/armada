@@ -433,7 +433,7 @@ function run(){
  var host=document.getElementById('host').value.trim(),cmd=document.getElementById('cmd').value;
  if(!tok.value||!host||!cmd){say('token, host, perintah wajib',1);return}
  say('mengirim…');
- fetch('/bus/job/post',{method:'POST',headers:H(),body:JSON.stringify({host:host,argv:['sh','-c',cmd],mode:'allow',timeout_sec:120})})
+ fetch('/bus/job/post',{method:'POST',headers:H(),body:JSON.stringify({host:host,argv:cmd.split(/\s+/).filter(Boolean),mode:'allow',timeout_sec:120})})
  .then(function(r){return r.json()}).then(function(j){
    if(!j.id){say('gagal: '+(j.error||'?'),1);return}
    say('job '+j.id.slice(0,18)+' queued — menunggu node…');poll(j.id,0)
@@ -450,7 +450,7 @@ function poll(id,n){
  }).catch(function(e){say('jaringan: '+e,1)})
 }
 </script>
-<p class=lbl>perintah dibungkus <code>sh -c</code> · dieksekusi hanya bila policy node mengizinkan (deny-first) · armada by MaximaLabs</p>
+<p class=lbl>argv split whitespace, dicocokkan per-token oleh policy node (deny-first) · tanpa pipe shell · armada by MaximaLabs</p>
 </body></html>"""
         body = html.encode()
         self.send_response(200)
