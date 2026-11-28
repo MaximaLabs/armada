@@ -17,8 +17,8 @@ spec.loader.exec_module(bot)
 
 def main() -> int:
     # --- parse_run ---------------------------------------------------
-    assert bot.parse_run("/run laptop df -h") == ("laptop", "df -h")
-    assert bot.parse_run("/run cyber1 ls /tmp | head") == ("cyber1", "ls /tmp | head")
+    assert bot.parse_run("/run laptop df -h") == ("laptop", ["df", "-h"])
+    assert bot.parse_run("/run cyber1 systemctl status nginx") == ("cyber1", ["systemctl", "status", "nginx"])
     assert bot.parse_run("/run") is None
     assert bot.parse_run("/run laptop") is None      # tanpa perintah
     assert bot.parse_run("df -h") is None            # bukan perintah run

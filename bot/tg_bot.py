@@ -35,10 +35,10 @@ JOB_WAIT_MAX = 100         # detik menunggu node selesai
 OUT_MAX = 3400             # batas pesan telegram 4096 — sisakan margin
 
 HELP = ("Armada bot.\n"
-        "/run <host> <perintah> — contoh: /run laptop df -h\n"
+        "/run <host> <argv> — contoh: /run laptop df -h\n"
         "/hosts — status armada\n"
         "/jobs — job terakhir\n"
-        "Perintah tetap melewati policy node (deny-first).")
+        "Tanpa pipe shell — argv mentah dicocokkan per-token oleh policy node (deny-first).")
 
 
 def http(url, body=None, token=None, timeout=30):
@@ -71,10 +71,12 @@ def reply(chat_id, text):
 # ---------- parsing & format (bagian murni — dites unit) ----------
 
 def parse_run(text):
-    """'/run laptop df -h' -> ('laptop', 'df -h'); selain itu None."""
-    parts = (text or "").split(None, 2)
-    if len(parts) == 3 and parts[0].startswith("/run"):
-        return parts[1], parts[2]
+    """'/run laptop df -h' -> ('laptop', ['df', '-h']); selain itu None.
+    argv mentah split whitespace — strict per-token matching node menuntut
+    token persis; sh -c akan mengkhianati allowlist deny-first."""
+    parts = (text or "").split()
+    if len(parts) >= 3 and parts[0].startswith("/run"):
+        return parts[1], parts[2:]
     return None
 
 
@@ -95,9 +97,9 @@ def allowed_chat(chat_id):
 
 # ---------- aksi ----------
 
-def do_run(chat_id, host, cmd):
+def do_run(chat_id, host, argv):
     st, j = http(f"{BUS_URL}/job/post", token=BUS_TOKEN,
-                 body={"host": host, "argv": ["sh", "-c", cmd],
+                 body={"host": host, "argv": argv,
                        "mode": "allow", "timeout_sec": 120})
     if st != 200 or not j.get("id"):
         return reply(chat_id, f"gagal kirim job: {j.get('error', st)}")
