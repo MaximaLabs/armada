@@ -6,10 +6,12 @@ NODE ?= node
 test: compile
 	$(PY) tests/test_policy.py
 	$(PY) tests/test_bus_api.py
+	$(PY) tests/test_tg_bot.py
 
 compile:
 	$(PY) -m py_compile bus/server.py node/wr_node.py cli/armada.py \
-		tests/test_policy.py tests/test_bus_api.py
+		bot/tg_bot.py tests/test_policy.py tests/test_bus_api.py \
+		tests/test_tg_bot.py
 
 art:
 	$(NODE) art/build.mjs
