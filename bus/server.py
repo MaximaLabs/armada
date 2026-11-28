@@ -32,6 +32,30 @@ _AGENTS_LOCK = threading.Lock()
 _NAME_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 
 
+import base64 as _b64
+PWA_ICON_192 = _b64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAETUlEQVR42u3dMXLcOBAFUFyAgSNt7sQn8GF8oD33ZlsOpdEA6N/9qn6sIRqPEIokgPX8+BB5OUsJBCABSAASgEQAEoAEIAFIBCABSAASgEQAEoAEIAFIBCABSAASgAQgEYAEoEv5+e/vL0XF5gL6qhWqANqIZjimxQ1JAFV0M0TS4oYkgGLo9GO00MFoKKB0Oj0YLXQwmgWoq55QQwsdjPoDmkMnjtGih6HOgCbriTC00MGoISBiUgwtehhqBYiSLEOLnq92D0NFAeX2xGRDa6AeregGqF/F5xha7fVoXWdAQyYKjZu5WpbVerT+gMa+fWzW8KWImg9Q5MegANGjFMcBodOsJkulGJoIyHr+cYDoaVmiPED2o5kIiJ6utVoqwtAIQOd78Z8/v/5PqKEOgFIK8TeXz4ShGEB10JzHNB1Q2XvoXXR2M6o/CK1pw88OOlsZzQVUreW76exjVNnQCEDv6v5bjCYCytJT7S8HGSoK6JieiJ8oVdJBgE5OUw781iBAxfVcebDU1VBPQBcfH2/9dYD666lsKAPQ3bukgp6tV1JtEFqdhp86esoaAihGz76r6gzo4gBbUM+mCyv1X2w1Hn7qfGHYeBBqC2hTEypcIUDb++aF7tl9te8dhHoCyh1+zlxzy0FoDR9+Tr7lbjkINQRUefUMQFuadGX4ubKfQZFBCKDv3tAXNwgDCCCAmgK6qOc7hgC6M6d77VausPP3uwahCvNogAAKB3R4AtQJUIX/YrMAFTkDBaDUGXSdQ3QAAgigZEA1J0BB82iAAAIIIIAAAsgk2iQaIIAA8iARIK8yvMrwMtXLVIAAygPkgzIflPmk1SetAAEEkGU9AFlYaGGhpc2WNttcweYKSYBs72J7FxtM2WAKIFvczQRkk836Rd4O6LHN7/6rsk+0jcY/ACo6wDrqIB7Q47AVh62k3yWOewJoVy86cC4A0OPIS0de9mitQ3eHAnLsd9l6HgIUZ+gzvf6uv9NGzxRAr3X/d9K7kocA1Wx5Fp3iegIAbWp/BJ3KBTwEqPgNVJlOxPCTAehAFS5OkNNLtxTiM6TO/3pK0WIAXTF0K0EVWypCTwAghrpWKQ9QY0OJJVoKRM9EQM0M5VZmqRQ9SYCeDXvzoHOxFEvh6AEojFGn5i9F1PBIQE+B3VK1NxvQs3nX5gl0rjdz9S7u9fr2bl0JQE+lQ3S0KBLQsYrvrnuPVkQCOlz99/ZB7pW3AnSlJ17omIiLHAqoQvcUT7X+WqOel9AzAhBDQU9HiwJiKOUVTV1AGEW83asOaLih+r0TAGisoYiuyQA0jVFQpyQBmsAorjvyADU2lNgXkYD6McrthWBAPRil1z8eUC6jHpVvAiiLUaeatwJUXFLLUvcEVEpS7wo3B+SjQYCszwKooyoVA0gAEoAEIAFIBCABSAASgEQAEoAEIAFIBCABSAASgEQAEoAEIAFIAFIFAUgAksT8B8fuh+yWzD+6AAAAAElFTkSuQmCC")
+PWA_ICON_512 = _b64.b64decode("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")
+PWA_MANIFEST = json.dumps({
+    "name": "Armada — MaximaLabs",
+    "short_name": "Armada",
+    "start_url": "/bus/console",
+    "scope": "/bus/",
+    "display": "standalone",
+    "background_color": "#0d1117",
+    "theme_color": "#0d1117",
+    "icons": [
+        {"src": "/bus/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+        {"src": "/bus/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+    ],
+}, separators=(",", ":"))
+# SW minimum untuk installability: passthrough, tanpa cache — console dinamis.
+PWA_SW = (
+    "self.addEventListener(\"install\",e=>self.skipWaiting());"
+    "self.addEventListener(\"activate\",e=>e.waitUntil(clients.claim()));"
+    "self.addEventListener(\"fetch\",()=>{});"
+)
+
+
 def token() -> str:
     # Dibaca dari environment systemd (EnvironmentFile, mode 640 root:admin),
     # bukan dari disk: service jalan sebagai `admin` dan tidak perlu hak baca
@@ -207,6 +231,14 @@ class H(BaseHTTPRequestHandler):
             return self._ui()
         if u.path == "/bus/console":
             return self._console()
+        if u.path == "/bus/manifest.json":
+            return self._static_json(PWA_MANIFEST)
+        if u.path == "/bus/sw.js":
+            return self._static_bytes(PWA_SW.encode(), "text/javascript; charset=utf-8")
+        if u.path == "/bus/icon-192.png":
+            return self._static_bytes(PWA_ICON_192, "image/png")
+        if u.path == "/bus/icon-512.png":
+            return self._static_bytes(PWA_ICON_512, "image/png")
         if not self._auth():
             return
 
@@ -355,11 +387,28 @@ table{{border-collapse:collapse;margin:1em 0}}td,th{{border:1px solid #30363d;pa
         self.end_headers()
         self.wfile.write(body)
 
+    def _static_json(self, text: str) -> None:
+        self._static_bytes(text.encode(), "application/json; charset=utf-8")
+
+    def _static_bytes(self, body: bytes, ctype: str) -> None:
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-cache")
+        self.end_headers()
+        self.wfile.write(body)
+
     def _console(self) -> None:
         # Konsol exec via browser (hp): token tetap di sessionStorage,
         # perintah dibungkus sh -c — tetap tunduk policy deny-first node.
         html = """<!doctype html><html><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
+<link rel=manifest href="/bus/manifest.json">
+<meta name=theme-color content="#0d1117">
+<meta name=mobile-web-app-capable content="yes">
+<meta name=apple-mobile-web-app-capable content="yes">
+<meta name=apple-mobile-web-app-title content="Armada">
+<link rel=apple-touch-icon href="/bus/icon-192.png">
 <title>Armada — console</title>
 <style>body{font:15px/1.5 monospace;background:#0d1117;color:#c9d1d9;padding:1.2em;max-width:56em;margin:auto}
 input,button{font:inherit;background:#161b22;color:#c9d1d9;border:1px solid #30363d;padding:8px;border-radius:6px;width:100%%;box-sizing:border-box;margin:3px 0}
@@ -374,6 +423,7 @@ pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:10px;w
 <button id=go onclick="run()">Kirim job</button>
 <div class=lbl id=stat></div><pre id=out>output tampil di sini</pre>
 <script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/bus/sw.js').catch(()=>{})}
 var tok=document.getElementById('tok'),st=document.getElementById('stat');
 tok.value=sessionStorage.getItem('busTok')||'';
 tok.onchange=function(){sessionStorage.setItem('busTok',tok.value)};

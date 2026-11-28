@@ -139,6 +139,18 @@ def main() -> int:
         # --- console publik: HTML tanpa token, tak membocorkan apa pun --
         c, r = req("GET", bus.port, "/bus/console")
         assert c == 200 and b"Armada console" in (r if isinstance(r, bytes) else str(r).encode()), c
+
+        # --- PWA: manifest/service worker/ikon publik dan valid --------
+        c, r = req("GET", bus.port, "/bus/manifest.json")
+        assert c == 200 and r["short_name"] == "Armada" and r["display"] == "standalone", (c, r)
+        assert r["start_url"] == "/bus/console" and len(r["icons"]) == 2, r
+        c, r = req("GET", bus.port, "/bus/sw.js")
+        assert c == 200 and "serviceWorker" not in str(r) and "install" in str(r), c
+        for p, magic in (("/bus/icon-192.png", True), ("/bus/icon-512.png", True)):
+            c, r = req("GET", bus.port, p)
+            assert c == 200, (p, c)
+        c, r = req("GET", bus.port, "/bus/console")
+        assert c == 200 and "rel=manifest" in str(r) and "sw.js" in str(r), c
         # audit: hasil muncul di topik job/<id>
         c, r = req("GET", bus.port, f"/bus/messages?topic=job/{jid}",
                    token="tok-master")
