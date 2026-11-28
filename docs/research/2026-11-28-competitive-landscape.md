@@ -110,6 +110,56 @@ claude/antigravity  ❌          ✅         ✅               vendor acct  ✅
 **Nobody holds the fleet + enforcement + mobile intersection.** That is the
 niche — confirmed by research, not just intuition.
 
+## Connectivity-layer products (added 28 Nov — pinggy lead from owner)
+
+Different category from harnesses above: these solve only the reachability
+problem, but their UX and threat trade-offs inform armada's transport design.
+
+### Pinggy (pinggy.io)
+
+- **Tunnels run over SSH itself**: `ssh -p 443 -R0:localhost:8080
+  free.pinggy.io` — plain OpenSSH reverse-forward on port 443, no binary
+  required for basic use. The elegant irony: SSH becomes the transport that
+  bypasses SSH-port-blocking firewalls, simply by listening on :443
+- **"Instant Remote Terminals"** (newest feature, most relevant to us): one
+  install command on any machine → browser dashboard opens shell tabs on it.
+  Their own demo shows **bash, Claude Code and Codex side by side in
+  separate terminal tabs** — the first mainstream product marketing
+  agent-CLIs-in-browser-terminals. Sign-in via 6-digit email code, no sudo,
+  free tier = 1 device
+- TLS tunnels are passthrough/SNI-only — relay never decrypts (zero-knowledge
+  posture worth noting); HTTP tunnels terminate TLS at pinggy (they see
+  plaintext — trust trade-off to document for users choosing modes)
+- Wildcard domains: `*.yourdomain.com` routes different subdomains to
+  different ports — directly relevant to our `*.maximalabs.tech`
+  subdomain-per-project convention
+- Access control built-in: basic auth, bearer token, IP whitelist
+- Enterprise tier offers on-prem/self-host — validation that self-hosted
+  control planes are a real market requirement
+- Weakness for our vision: it is a **shell**, not an ops layer — no policy,
+  no exec model, no fleet semantics; interactive terminals only. Free tier
+  URLs change on reconnect (60-min timeout); persistence is the paywall
+- Steal: onboarding UX (one command + short code, no sudo); wildcard-domain
+  routing trick; reconnect/persistence being a first-class feature not an
+  afterthought
+- Avoid: third-party relay as a hard dependency — fine as an optional
+  fallback transport for nodes behind extreme NAT, never the default path
+
+### Quick category notes
+
+- **Cloudflare quick tunnels**: ephemeral random URLs, die on restart —
+  demo-grade, wrong for control planes (owner already intuited this)
+- **ngrok**: the incumbent; same shape as pinggy, less agent-oriented
+- **wstunnel** (already in our infra): websocket/443 transport, self-owned —
+  proven in production for the warroom ssh path
+- **Tailscale** (already on webdock): mesh VPN — excellent transport, but
+  every device must join the tailnet; wrong shape for "open browser, control
+  fleet" and for open-source users who should not need a third-party account
+
+Armada's transport stance after this research: **outbound 443 to self-owned
+bus is the default and sufficient path**; the above are optional fallback
+adapters, never dependencies.
+
 ## Security posture notes (feeds SECURITY.md when open-sourcing)
 
 - The niche is inherently dangerous: armada is an RCE platform by design.
