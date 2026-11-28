@@ -205,6 +205,8 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, {"ok": True, "ts": time.time()})
         if u.path == "/bus/ui":
             return self._ui()
+        if u.path == "/bus/console":
+            return self._console()
         if not self._auth():
             return
 
@@ -288,6 +290,15 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, {"state": row[0], "cancel_req": bool(row[1]),
                                     "exit_code": row[2]})
 
+        if u.path == "/bus/job/output":
+            row = con.execute(
+                "SELECT state, exit_code, stdout, stderr FROM job WHERE id=?",
+                (q.get("id", ""),)).fetchone()
+            if not row:
+                return self._send(404, {"error": "tidak ada"})
+            return self._send(200, {"state": row[0], "exit_code": row[1],
+                                    "stdout": row[2] or "", "stderr": row[3] or ""})
+
         if u.path == "/bus/job/list":
             st = q.get("state")
             w = "WHERE state=?" if st else ""
@@ -337,6 +348,60 @@ table{{border-collapse:collapse;margin:1em 0}}td,th{{border:1px solid #30363d;pa
 <h2>Host (heartbeat)</h2><table><tr><th>host</th><th>terakhir</th></tr>{th or '<tr><td colspan=2>belum ada</td></tr>'}</table>
 <h2>Job terakhir</h2><table><tr><th>id</th><th>host</th><th>agen</th><th>mode</th><th>state</th><th>exit</th><th>diposting</th></tr>{tr or '<tr><td colspan=7>belum ada</td></tr>'}</table>
 <p style=color:#8b949e>refresh 30d · armada by MaximaLabs</p></body></html>"""
+        body = html.encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _console(self) -> None:
+        # Konsol exec via browser (hp): token tetap di sessionStorage,
+        # perintah dibungkus sh -c — tetap tunduk policy deny-first node.
+        html = """<!doctype html><html><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Armada — console</title>
+<style>body{font:15px/1.5 monospace;background:#0d1117;color:#c9d1d9;padding:1.2em;max-width:56em;margin:auto}
+input,button{font:inherit;background:#161b22;color:#c9d1d9;border:1px solid #30363d;padding:8px;border-radius:6px;width:100%%;box-sizing:border-box;margin:3px 0}
+button{background:#238636;color:#fff;cursor:pointer}button:disabled{background:#30363d}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:10px;white-space:pre-wrap;word-break:break-all;max-height:22em;overflow:auto}
+.row{display:flex;gap:6px}.row input{margin:0}.lbl{color:#8b949e;font-size:.85em}
+.st-ok{color:#3fb950}.st-bad{color:#f85149}</style></head><body>
+<h1>Armada console</h1>
+<div class=lbl>token bus (master/agen) — tersimpan sesi ini saja</div>
+<input id=tok type=password placeholder="X-Bus-Token" autocomplete=off>
+<div class=row><input id=host placeholder="host — mis. laptop" style="flex:1"><input id=cmd placeholder="perintah shell" style="flex:3"></div>
+<button id=go onclick="run()">Kirim job</button>
+<div class=lbl id=stat></div><pre id=out>output tampil di sini</pre>
+<script>
+var tok=document.getElementById('tok'),st=document.getElementById('stat');
+tok.value=sessionStorage.getItem('busTok')||'';
+tok.onchange=function(){sessionStorage.setItem('busTok',tok.value)};
+function H(){return{'Content-Type':'application/json','X-Bus-Token':tok.value}}
+function say(m,bad){st.textContent=m;st.className='lbl '+(bad?'st-bad':'st-ok')}
+function run(){
+ var host=document.getElementById('host').value.trim(),cmd=document.getElementById('cmd').value;
+ if(!tok.value||!host||!cmd){say('token, host, perintah wajib',1);return}
+ say('mengirim…');
+ fetch('/bus/job/post',{method:'POST',headers:H(),body:JSON.stringify({host:host,argv:['sh','-c',cmd],mode:'allow',timeout_sec:120})})
+ .then(function(r){return r.json()}).then(function(j){
+   if(!j.id){say('gagal: '+(j.error||'?'),1);return}
+   say('job '+j.id.slice(0,18)+' queued — menunggu node…');poll(j.id,0)
+ }).catch(function(e){say('jaringan: '+e,1)})
+}
+function poll(id,n){
+ if(n>40){say('timeout menunggu (2 mnt)',1);return}
+ fetch('/bus/job/output?id='+id,{headers:H()}).then(function(r){return r.json()}).then(function(j){
+   if(j.state==='done'){
+     document.getElementById('out').textContent=(j.stdout||'')+(j.stderr?'\n--- stderr ---\n'+j.stderr:'')||'(kosong)';
+     say('done — exit '+j.exit_code,j.exit_code!==0);return}
+   if(j.error){say(j.error,1);return}
+   say('state: '+j.state+' …');setTimeout(function(){poll(id,n+1)},3000)
+ }).catch(function(e){say('jaringan: '+e,1)})
+}
+</script>
+<p class=lbl>perintah dibungkus <code>sh -c</code> · dieksekusi hanya bila policy node mengizinkan (deny-first) · armada by MaximaLabs</p>
+</body></html>"""
         body = html.encode()
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")

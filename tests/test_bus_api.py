@@ -127,6 +127,18 @@ def main() -> int:
         assert c == 200, (c, r)
         c, r = req("GET", bus.port, f"/bus/job/status?id={jid}", token="tok-node")
         assert r["state"] == "done" and r["exit_code"] == 0, r
+
+        # --- output endpoint: stdout/stderr bisa dibaca pemegang token --
+        c, r = req("GET", bus.port, f"/bus/job/output?id={jid}", token="tok-master")
+        assert c == 200 and r["stdout"] == "Filesystem…" and r["exit_code"] == 0, (c, r)
+        c, _ = req("GET", bus.port, f"/bus/job/output?id={jid}")  # tanpa token
+        assert c == 401, c
+        c, _ = req("GET", bus.port, "/bus/job/output?id=tidak-ada", token="tok-master")
+        assert c == 404, c
+
+        # --- console publik: HTML tanpa token, tak membocorkan apa pun --
+        c, r = req("GET", bus.port, "/bus/console")
+        assert c == 200 and b"Armada console" in (r if isinstance(r, bytes) else str(r).encode()), c
         # audit: hasil muncul di topik job/<id>
         c, r = req("GET", bus.port, f"/bus/messages?topic=job/{jid}",
                    token="tok-master")
