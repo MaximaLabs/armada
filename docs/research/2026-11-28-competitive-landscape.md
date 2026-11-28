@@ -160,6 +160,110 @@ Armada's transport stance after this research: **outbound 443 to self-owned
 bus is the default and sufficient path**; the above are optional fallback
 adapters, never dependencies.
 
+## SWOT — armada vs pinggy & the field (28 Nov, owner directive: race mode)
+
+### Strengths
+- **Policy enforcement at the node** — unique, field-proven (deny-first
+  verified live: `htop` rejected exit 126 while authorized commands pass)
+- Self-hosted on own domain, zero third-party in the trust path — pinggy
+  HTTP tunnels terminate TLS *on their servers* (they see plaintext); armada
+  never has this problem by construction
+- Already working end-to-end TODAY: bus, 5+ node fleet, web console, PWA,
+  Telegram bot with scoped tokens — not a deck, a running system
+- **Auditable in an afternoon**: single-file stdlib Python per component —
+  no competitor can match this trust claim (frp/rathole are large codebases;
+  pinggy/ngrok closed SaaS)
+- Owner dogfoods daily on a real production fleet → feedback loops measured
+  in hours, not quarters
+- Firewall-proof transport proven in the field (office WiFi blocks SSH;
+  armada/wstunnel over 443 unaffected — validated same-day)
+
+### Weaknesses
+- One-human-scale dev capacity vs funded full-time product teams
+- No interactive shell relay yet (pinggy's terminals have it) — and when
+  built it must be a separate audited mode, it breaks the allowlist model
+- Sessions/tasks not first-class; console is stateless fire-and-forget
+- Store-and-forward polling = seconds-scale control-loop latency, fine for
+  ops jobs, wrong shape for interactive use
+- Single-user auth model; multi-user authz needed before real adoption
+- No brand, no community, no marketing surface
+
+### Opportunities
+- **The fleet + enforcement + mobile intersection is empty** — validated
+  across four harness products and the tunnel category; nobody holds it
+- The AI-agent wave creates brand-new demand: agents need *safe execution
+  rails* on servers. Harnesses will not build enforcement (it is not their
+  business), but their users need it — armada can be the rails
+- MCP integration turns every existing harness into a distribution channel
+  instead of a competitor
+- Managed relays are latency-heavy by structure (see speed research:
+  cloudflared TTFB 1.1–2.9 s in real tests) — a self-hosted in-region bus
+  wins on physics, not marketing
+- Pinggy moving up-stack validates the niche AND educates the market for
+  free — but they carry closed-SaaS trust baggage into a server-root niche
+
+### Threats
+- Pinggy/ngrok add policy-enforcement to their terminal product (they have
+  connectivity base + users + team)
+- T3/hermes add fleet exec (they have the harness base)
+- A pre-launch security incident permanently kills trust — in the
+  server-management niche you get exactly one reputation
+- Cloudflare bundling fleet control into Zero Trust free tier
+- Bus-factor of a one-person project; copycats with more resources
+
+### Why open source is the correct weapon for this niche
+1. **Server management is root-level trust.** A closed SaaS means handing
+   your servers to a black box; open source + self-hosted is verifiable,
+   auditable, and structurally incapable of plaintext interception
+2. **No vendor-death / pricing-hostage risk** — ngrok pricing pivots and
+   cloudflare quick-tunnel limits are the cautionary tales users already know
+3. **Auditability is a feature here, not a cost** — the entire armada
+   control plane can be read in one sitting; "verify, then trust" beats
+   "trust us" in a root-access niche
+4. Policy-as-code invites community hardening — the enforcement core gets
+   stronger exactly because it is visible
+
+## Speed research — transport performance (28 Nov)
+
+Source highlights: rathole benchmark docs; an independent 8-tool real-machine
+benchmark (youerning.top, Nov 2026); ferrotunnel comparative benches.
+
+1. **"Which tunnel is fastest" is a false question for relay-type tools.**
+   Real-machine tests: frp/rathole/nps/chisel all cluster at TTFB p50 9–35 ms
+   and throughput within noise of the link ceiling (6.9–7.5 Mbps on a
+   7.8 Mbps link). The link is the ceiling, not the tool
+2. **Managed relays are the outlier — in the bad direction.** cloudflared:
+   TTFB p50 **1100 ms**, p95 **2950 ms**, throughput 2.29 Mbps on the same
+   link. Multi-tenant middleboxes cost 1–3 *seconds* per first byte. A
+   self-hosted in-region bus wins on physics — this is a headline argument
+   for armada, measurable and repeatable
+3. **What actually differentiates transports:** memory footprint (rathole
+   9 MB vs frp 27 MB — matters on small fleet VPSes), reconnect speed and
+   stability, TCP_NODELAY for interactive traffic, config surface — not raw
+   throughput
+4. **Multiplexing trade-off:** 1:1 TCP-per-stream (rathole/frp) is fastest
+   per stream; single-connection multiplexing (ferrotunnel) is ~30–50%
+   slower but enables many-streams-one-connection. For a fleet bus with many
+   nodes behind one port, multiplexing is the right trade — and websocket
+   over 443 already is a multiplexed-friendly shape
+5. **Armada's real latency budget is the control loop, not the wire.** Poll
+   intervals (heartbeat 90 s, job pickup cycle) dominate job latency today —
+   seconds, not milliseconds. That is correct for batch ops. The future
+   interactive shell relay must NOT ride the store-and-forward path; it
+   needs a direct streaming channel — separate mode, separate audit,
+   consistent with the capability ladder
+
+### Speed-of-execution strategy (the actual race with pinggy)
+- Do not race feature-count on connectivity — race to **own the enforcement
+  niche** before incumbents notice it exists
+- Ship the MCP server early: every harness becomes distribution
+- The speed metric that matters for adoption: time-to-first-value (enroll a
+  node → first successful `/run`). Pinggy's bar: one command + 6-digit code.
+  Armada must match that onboarding simplicity
+- Interactive shell relay is the one connectivity feature worth matching —
+  but shipped as an audited separate mode, never as a weakening of the
+  allowlist core
+
 ## Security posture notes (feeds SECURITY.md when open-sourcing)
 
 - The niche is inherently dangerous: armada is an RCE platform by design.
