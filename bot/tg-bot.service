@@ -1,0 +1,22 @@
+# systemd unit template — salin ke /etc/systemd/system/tg-bot.service di host bus.
+# Env token dibaca dari /etc/warroom/tg_bot.env (mode 600, isi: TG_TOKEN=, TG_ALLOWED=,
+# BUS_TOKEN=, opsional BUS_URL=). Tidak ada secret di file ini.
+[Unit]
+Description=Armada Telegram bot — jembatan chat ke bus
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/warroom/tg_bot.env
+ExecStart=/usr/bin/python3 /home/admin/armada-bot/tg_bot.py
+Restart=always
+RestartSec=5
+# hardening standar — bot hanya butuh jaringan keluar, tidak lebih
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
