@@ -4,16 +4,37 @@
 > record architecture, security model, weaknesses, and what armada steals
 > vs. deliberately avoids. Feeds the positioning decision below.
 
-## Positioning decision (owner, 28 Nov 2026)
+## Positioning decision (owner, 28 Nov — REVISED same day after race framing)
 
-**Armada is the fleet execution layer for any agent — the AI proposes, the
-node disposes.** Not an end-user harness competing with Claude Code/Hermes/
-T3 on AI quality; the substrate those harnesses use to reach fleets with
-capability enforcement. User-facing surfaces (web console, Telegram bot)
-exist as reference implementations and dogfood, not as the product itself.
+**Armada is the agent control plane for fleets: orchestrate any agent,
+execute on any server, enforce at every node.**
 
-Primary integration protocol: **MCP** (every harness already supports it)
-— not ACP, which is an editor↔agent protocol.
+Layered architecture (top-down):
+
+```
+L5  Orchestration — ACP client: drive any agent (Claude Code, hermes, Codex)
+                    from phone/console. Orchestrator, NOT a new agent brain —
+                    same philosophy as T3, but with rails underneath
+L4  Integration   — MCP server: other harnesses consume armada as rails
+L3  Surface       — console PWA / Telegram bot / CLI (reference UX + dogfood)
+L2  Substrate     — bus + node + policy enforcement    ← THE MOAT
+L1  Transport     — outbound 443 self-owned, firewall-proof
+```
+
+Harness features are what users see; enforcement is why they dare run it on
+production servers. The race with pinggy is over the use case "control my
+servers + agents from my phone" — they move up from connectivity, armada
+expands from the substrate. Pinggy can copy terminals; they lack L2 entirely
+and their product DNA is about *opening* access, not constraining it with
+precision.
+
+Note: the "no harness" position was considered and explicitly retracted by
+the owner (28 Nov) because the competitive clock with pinggy makes surface
+ownership necessary. Orchestrate, never reimplement agents.
+
+Protocol roles, not either/or: **MCP** for L4 (agents consume armada —
+the enforcement-preserving direction), **ACP** for L5 (armada drives agents
+— the orchestration direction), A2A optional later for cross-agent interop.
 
 ## The convergent industry pattern
 
