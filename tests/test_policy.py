@@ -64,6 +64,36 @@ def test_legacy_policy_no_agents_allows_only_allow():
     assert not wr.mode_granted(job("x", "user", ["id"]), legacy)
 
 
+def test_reload_if_changed_hot_reload():
+    """Grant baru harus berlaku tanpa restart node — regression 28 Nov."""
+    import json as j
+    import tempfile
+    import time
+    tmp = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)
+    j.dump({"deny_always": [], "exec_allow": {"testhost": ["uptime"]}}, tmp)
+    tmp.close()
+    old_candidates = wr.POLICY_CANDIDATES
+    try:
+        wr.POLICY_CANDIDATES = [tmp.name]
+        st = {"policy": {}, "path": "", "mtime": -1.0}
+        wr.reload_if_changed(st)
+        assert st["policy"]["exec_allow"]["testhost"] == ["uptime"], st
+        first_mtime = st["mtime"]
+        # tanpa perubahan file: objek policy tetap (tidak parse ulang)
+        before = st["policy"]
+        wr.reload_if_changed(st)
+        assert st["policy"] is before and st["mtime"] == first_mtime
+        # file berubah: policy harus ikut berubah
+        time.sleep(0.02)
+        j.dump({"deny_always": [], "exec_allow": {"testhost": ["uptime", "df -h"]}},
+               open(tmp.name, "w"))
+        wr.reload_if_changed(st)
+        assert "df -h" in st["policy"]["exec_allow"]["testhost"], st
+    finally:
+        wr.POLICY_CANDIDATES = old_candidates
+        os.unlink(tmp.name)
+
+
 if __name__ == "__main__":
     fns = [v for k, v in list(globals().items()) if k.startswith("test_")]
     for fn in fns:

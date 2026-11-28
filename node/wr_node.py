@@ -57,6 +57,30 @@ def load_policy() -> dict:
     return {}
 
 
+def policy_file() -> str:
+    for p in POLICY_CANDIDATES:
+        if p and os.path.exists(p):
+            return p
+    return ""
+
+
+def reload_if_changed(st: dict) -> dict:
+    """Policy tidak boleh basi — grant/deny baru harus berlaku tanpa restart
+    node (28 Nov: grant tg-bot tidak termuat karena policy dibaca sekali saat
+    startup, perintah sah ditolak). Stat mtime tiap siklus murah; parse json
+    hanya saat file benar-benar berubah."""
+    pf = policy_file()
+    try:
+        mt = os.path.getmtime(pf) if pf else 0.0
+    except OSError:
+        mt = 0.0
+    if pf != st.get("path") or mt != st.get("mtime"):
+        st["policy"] = load_policy()
+        st["path"] = pf
+        st["mtime"] = mt
+    return st
+
+
 def http(method: str, path: str, body: dict | None = None, timeout: int = 15):
     req = urllib.request.Request(
         BUS_URL + path,
@@ -281,7 +305,7 @@ def main() -> int:
     if not TOKEN:
         print("BUS_TOKEN kosong — isi env dulu", file=sys.stderr)
         return 2
-    policy = load_policy()
+    pst = {"policy": {}, "path": "", "mtime": -1.0}
     next_health = 0.0
     print(f"wr-node {VERSION} host={HOST} bus={BUS_URL} health~{HEALTH_SEC}s")
     while True:
@@ -293,7 +317,8 @@ def main() -> int:
             if not ok:
                 next_health = now + 30  # bus down → retry lebih cepat
         try:
-            claim_once(policy)
+            reload_if_changed(pst)
+            claim_once(pst["policy"])
         except Exception:
             pass
         time.sleep(JOB_SEC + random.uniform(0, 2))
