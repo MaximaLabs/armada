@@ -400,7 +400,8 @@ table{{border-collapse:collapse;margin:1em 0}}td,th{{border:1px solid #30363d;pa
 
     def _console(self) -> None:
         # Konsol exec via browser (hp): token tetap di sessionStorage,
-        # perintah dibungkus sh -c — tetap tunduk policy deny-first node.
+        # perintah di-split menjadi argv mentah — tanpa shell, tetap tunduk
+        # policy deny-first node.
         html = """<!doctype html><html><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
 <link rel=manifest href="/bus/manifest.json">
@@ -419,7 +420,7 @@ pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:10px;w
 <h1>Armada console</h1>
 <div class=lbl>token bus (master/agen) — tersimpan sesi ini saja</div>
 <input id=tok type=password placeholder="X-Bus-Token" autocomplete=off>
-<div class=row><input id=host placeholder="host — mis. laptop" style="flex:1"><input id=cmd placeholder="perintah shell" style="flex:3"></div>
+<div class=row><input id=host placeholder="host — mis. laptop" style="flex:1"><input id=cmd placeholder="perintah argv" style="flex:3"></div>
 <button id=go onclick="run()">Kirim job</button>
 <div class=lbl id=stat></div><pre id=out>output tampil di sini</pre>
 <script>
@@ -433,7 +434,7 @@ function run(){
  var host=document.getElementById('host').value.trim(),cmd=document.getElementById('cmd').value;
  if(!tok.value||!host||!cmd){say('token, host, perintah wajib',1);return}
  say('mengirim…');
- fetch('/bus/job/post',{method:'POST',headers:H(),body:JSON.stringify({host:host,argv:cmd.split(/\s+/).filter(Boolean),mode:'allow',timeout_sec:120})})
+ fetch('/bus/job/post',{method:'POST',headers:H(),body:JSON.stringify({host:host,argv:cmd.split(/\\s+/).filter(Boolean),mode:'allow',timeout_sec:120})})
  .then(function(r){return r.json()}).then(function(j){
    if(!j.id){say('gagal: '+(j.error||'?'),1);return}
    say('job '+j.id.slice(0,18)+' queued — menunggu node…');poll(j.id,0)
