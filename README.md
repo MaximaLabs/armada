@@ -82,7 +82,8 @@ BUS_TOKEN=master-token armada enroll --host laptop
 ```
 
 ```bash
-# 4. Run a foreground node (terminal 3; use install.sh+systemd on a real host)
+# 4. Run a foreground node (terminal 3, from the repo checkout;
+#    use install.sh+systemd on a real host)
 BUS_URL=http://127.0.0.1:8810 \
 BUS_TOKEN=<node-token-from-enroll> \
 WR_HOST=laptop \
