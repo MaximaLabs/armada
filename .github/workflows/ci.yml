@@ -10,28 +10,31 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
       - name: compile
         run: |
           python -m py_compile bus/server.py node/wr_node.py cli/armada.py \
-            tests/test_policy.py tests/test_bus_api.py
+            bot/tg_bot.py tests/test_policy.py tests/test_bus_api.py \
+            tests/test_tg_bot.py tests/test_cli.py
       - name: unit + integration tests
         run: |
           python tests/test_policy.py
           python tests/test_bus_api.py
+          python tests/test_tg_bot.py
+          python tests/test_cli.py
 
   art:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          node-version: "26"
       - name: build figures deterministically
         run: |
           node art/build.mjs
@@ -42,7 +45,7 @@ jobs:
   secrets:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: no real token files committed
         run: |
           ! git ls-files | grep -E '(^|/)(agents\.json|[^/]*\.env)$' \
