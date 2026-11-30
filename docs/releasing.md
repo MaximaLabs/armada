@@ -8,7 +8,7 @@ konstanta versi terpisah. Tag git mengikuti pola `pN` — bukan `v*`.
 ## Checklist rilis
 
 1. **Semua kerjaan fase masuk `main` lewat PR** — `main` diproteksi
-   (PR wajib + review + CI hijau). Jangan tag commit yang belum CI-hijau.
+   (PR + review wajib). Jangan tag commit yang belum CI-hijau.
 2. **CHANGELOG diperbarui** — pindahkan isi `[Unreleased]` ke heading fase
    baru, mis. `## [P4 — bus publik] 2026-11-22`. Biarkan `[Unreleased]`
    kosong di atasnya.
