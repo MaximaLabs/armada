@@ -31,9 +31,9 @@ wajib memegang dua aturan di bawah ini sebelum aturan gaya mana pun.
 ## Verifikasi
 
 ```bash
-make test      # py_compile + tests/test_policy.py + tests/test_bus_api.py
-make art       # regenerasi figur README (butuh node 20+)
+make test      # py_compile + semua tes stdlib di tests/
+make art       # regenerasi figur README (CI memakai Node 26 LTS)
 ```
 
-CI (`ci` workflow) menjalankan hal yang sama di Python 3.10–3.13 dan
+CI (`ci` workflow) menjalankan hal yang sama di Python 3.10–3.15 dan
 memverifikasi art build deterministik.

@@ -13,7 +13,7 @@ Env wajib: TG_TOKEN, TG_ALLOWED (chat_id, koma). Opsional:
   BUS_URL (default https://polywarroom.vps.webdock.cloud/bus), BUS_TOKEN.
 
 Perintah di Telegram:
-  /run <host> <perintah shell>   — jalankan di host, output dibalas
+  /run <host> <argv>             — jalankan di host, output dibalas
   /hosts                         — heartbeat armada
   /jobs                          — 10 job terakhir
   /help                          — ringkasan

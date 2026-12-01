@@ -1,22 +1,22 @@
 # Releasing Armada
 
-Armada tidak pakai semver. Rilis diukur **per fase** (P0–P4, lihat
-`docs/superplan-armada-agen.md`); versi daemon hidup di `node/wr_node.py`
-(`VERSION`) dan versi bus di `bus/server.py`. Tag git mengikuti pola `pN`
-yang sudah dipakai (lihat `git tag -l`) — bukan `v*`.
+Armada tidak pakai semver. Rilis diukur **per fase**: rencana awal P0–P4 ada
+di `docs/superplan-armada-agen.md`, kelanjutan P5+ ada di `docs/roadmap.md`.
+Versi daemon hidup di `node/wr_node.py` (`VERSION`); bus saat ini tidak punya
+konstanta versi terpisah. Tag git mengikuti pola `pN` — bukan `v*`.
 
 ## Checklist rilis
 
 1. **Semua kerjaan fase masuk `main` lewat PR** — `main` diproteksi
-   (PR wajib + review + CI hijau). Jangan tag commit yang belum CI-hijau.
+   (PR + review wajib). Jangan tag commit yang belum CI-hijau.
 2. **CHANGELOG diperbarui** — pindahkan isi `[Unreleased]` ke heading fase
    baru, mis. `## [P4 — bus publik] 2026-11-22`. Biarkan `[Unreleased]`
    kosong di atasnya.
 3. **Naikkan `VERSION`** di `node/wr_node.py` bila protokol/job schema
    berubah — wr-node lama menolak diam-diam kalau tidak kompatibel.
-4. **Uji lokal lengkap**: `make test` (pytest) + `make compile`
-   (`python -m compileall bus node cli`) + `make art` (figure deterministik,
-   `git diff --exit-code` harus kosong).
+4. **Uji lokal lengkap**: `make test` (`py_compile` + semua tes stdlib di
+   `tests/`). Bila `art/` disentuh: `make art` lalu `git diff --exit-code`
+   pada SVG harus kosong.
 5. **Tag + release** (pola `pN` dari CONTRIBUTING.md § Proses rilis):
 
    ```bash

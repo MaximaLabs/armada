@@ -46,6 +46,8 @@ curl -s "$BUS_URL/bus/messages?topic=health/<host>" -H "X-Bus-Token: <token>"
   eksekusi sesuai `mode` (lihat ladder di README utama), streaming potongan
   stdout ke `job/<id>` tiap ~5 dtk, hasil akhir ke `/bus/job/result`.
   Bus lama tanpa endpoint job (404) = "tanpa job" — daemon tetap hidup.
+- **Policy hot-reload** — file policy dipantau lewat `mtime`; grant/deny baru
+  berlaku tanpa restart daemon.
 
 ## Capability ladder (semua mode terimplementasi)
 
