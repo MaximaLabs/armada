@@ -69,7 +69,15 @@ python3 bus/server.py
 
 ```bash
 # 2. Point the CLI at that bus (terminal 2)
+export PATH="$HOME/.local/bin:$PATH"
 mkdir -p ~/.config/armada
+
+# WARNING: this smoke-test config uses the same path as the real CLI config.
+# Back up any existing config first; restore it after the demo if needed.
+if [ -f ~/.config/armada/agent.env ]; then
+  cp ~/.config/armada/agent.env \
+    ~/.config/armada/agent.env.bak-"$(date +%Y%m%d-%H%M%S)"
+fi
 cat > ~/.config/armada/agent.env <<'EOF'
 BUS_URL=http://127.0.0.1:8810
 BUS_TOKEN=dev-token
