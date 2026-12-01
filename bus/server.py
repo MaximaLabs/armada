@@ -14,6 +14,7 @@ Auth: header `X-Bus-Token` (dibaca dari file, mode 600).
 """
 from __future__ import annotations
 
+import html as html_lib
 import json
 import os
 import re
@@ -361,14 +362,15 @@ class H(BaseHTTPRequestHandler):
         jobs = con.execute(
             "SELECT id, host, agent, mode, state, exit_code, ts_post "
             "FROM job ORDER BY ts_post DESC LIMIT 25").fetchall()
+        esc = lambda v: html_lib.escape(str(v), quote=True)
         tr = "".join(
-            f"<tr class='{r[4]}'><td>{r[0][:20]}</td><td>{r[1]}</td>"
-            f"<td>{r[2]}</td><td>{r[3]}</td><td>{r[4]}</td>"
-            f"<td>{r[5] if r[5] is not None else ''}</td>"
+            f"<tr class='{esc(r[4])}'><td>{esc(r[0][:20])}</td><td>{esc(r[1])}</td>"
+            f"<td>{esc(r[2])}</td><td>{esc(r[3])}</td><td>{esc(r[4])}</td>"
+            f"<td>{esc(r[5]) if r[5] is not None else ''}</td>"
             f"<td>{int(now - r[6])}d lalu</td></tr>" for r in jobs)
         th = "".join(
             f"<tr class='{('stale' if a > 300 else 'ok')}'>"
-            f"<td>{h}</td><td>{int(a)} dtk lalu</td></tr>"
+            f"<td>{esc(h)}</td><td>{int(a)} dtk lalu</td></tr>"
             for h, a in sorted(hosts.items()))
         html = f"""<!doctype html><html><head><meta charset=utf-8>
 <title>Armada — status</title><meta http-equiv=refresh content=30>
