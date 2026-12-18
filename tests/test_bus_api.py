@@ -172,6 +172,17 @@ def main() -> int:
         c, _ = req("GET", bus.port, "/bus/ui")
         assert c == 200, c
 
+        # --- /bus/ui meng-escape field dinamis -------------------------
+        inj = '<script>alert("ui")</script>'
+        c, r = req("POST", bus.port, "/bus/job/post", token="tok-agent",
+                   body={"host": inj, "mode": "allow", "argv": ["true"]})
+        assert c == 200, (c, r)
+        c, r = req("GET", bus.port, "/bus/ui")
+        assert c == 200, c
+        html_ui = r if isinstance(r, str) else str(r)
+        assert inj not in html_ui, html_ui
+        assert '&lt;script&gt;alert(&quot;ui&quot;)&lt;/script&gt;' in html_ui, html_ui
+
         # --- enroll: hanya master --------------------------------------
         c, _ = req("POST", bus.port, "/bus/enroll")
         assert c == 401, c
