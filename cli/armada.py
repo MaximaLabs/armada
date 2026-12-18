@@ -187,7 +187,7 @@ def cmd_enroll(argv: list) -> None:
 
 def cmd_note(argv: list) -> None:
     topic = "warroom"
-    if argv[:2] == ["-t"]:
+    if argv[:1] == ["-t"]:
         topic, argv = argv[1], argv[2:]
     text = " ".join(argv)
     agent = os.environ.get("ARMADA_AGENT") or os.uname().nodename

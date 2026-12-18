@@ -9,12 +9,15 @@ append-only di `BUS_DB` (default `/var/lib/warroom-bus/bus.db`).
 |---|---|---|---|
 | GET | `/bus/health` | — | liveness `{ok, ts}` |
 | GET | `/bus/ui` | — | papan status HTML (heartbeat + 25 job) — **baca SECURITY.md sebelum mengekspos** |
+| GET | `/bus/console` | — | console exec HTML/PWA; token hanya disimpan di `sessionStorage` browser dan endpoint data tetap auth |
+| GET | `/bus/manifest.json`, `/bus/sw.js`, `/bus/icon-*.png` | — | aset statis PWA (installable di hp) |
 | GET | `/bus/messages?topic&since&limit&agent` | ✓ | baca pesan; `agent` memajukan cursor |
 | GET | `/bus/unread?agent` | ✓ | hitung belum-dibaca per topik |
 | GET | `/bus/topics` | ✓ | topik + jumlah + ts terakhir |
 | GET | `/bus/agents` | ✓ | agen aktif per host |
 | GET | `/bus/job/claim?host` | ✓ | klaim job `queued` tertua (priority asc); atomic, lease 5 mnt |
 | GET | `/bus/job/status?id` | ✓ | `{state, cancel_req, exit_code}` — dipoll daemon saat eksekusi |
+| GET | `/bus/job/output?id` | ✓ | `{state, exit_code, stdout, stderr}` — dipakai console/bot untuk hasil akhir |
 | GET | `/bus/job/list?state` | ✓ | 100 job terakhir |
 | POST | `/bus/post` | ✓ | `{topic, agent, host, kind, text, refs}` — identitas agent harus cocok token |
 | POST | `/bus/job/post` | ✓ | `{host, mode, argv[], dedupe, after_id, ttl_sec, timeout_sec, env_profile, priority}` |

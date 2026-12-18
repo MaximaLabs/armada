@@ -37,6 +37,7 @@ ordinary public issues/PRs.
 |---|---|
 | Bus port | Bind `127.0.0.1` only (the default). Expose to agents through an HTTPS reverse proxy (`/bus/*`) with TLS — never open a plaintext port to the internet. |
 | `/bus/ui` | **Unauthenticated** by design — it leaks hostnames, job ids and exit codes. Front it with proxy auth, or restrict at nginx (`allow/deny`), if your bus is public. |
+| `/bus/console` | **Unauthenticated static HTML/PWA shell** by design. It does not expose host or job data by itself — `/bus/job/*` still requires `X-Bus-Token` — but treat it like a public login page and prefer proxy auth when possible. |
 | Tokens | `agents.json` is plaintext by design (rotation without restart). Store it mode `600`, never in git; prefer per-agent tokens over the master `BUS_TOKEN`. |
 | `root` mode | Requires the daemon's own sudo rights — grant sparingly via `agents` section. Most fleets should never grant it. |
 | Kill switch | `touch /etc/warroom/fleet-deny` (or `/etc/armada/deny`) halts all execution on that node immediately. Keep the path on a root-owned filesystem. |
